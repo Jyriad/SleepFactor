@@ -137,4 +137,14 @@ import Testing
         let caffeine = Habit(name: "Caffeine", kind: .drinks, isCustom: false)
         #expect(Set(Snapshot(habits: [steps, own, caffeine]).journalHabits.map(\.name)) == ["Daily Steps goal", "Caffeine"])
     }
+
+    @Test func offersEachBuiltInDrinkOnceAndThenTheirOwn() {
+        let caffeine = Habit(name: "Caffeine", kind: .drinks, isCustom: false)
+        let options = [
+            DrinkOption(scope: "caffeine", name: "Espresso", drugAmount: 64), DrinkOption(scope: "caffeine", name: "Espresso", drugAmount: 64),
+            DrinkOption(scope: "alcohol", name: "Beer", drugAmount: 12.7), DrinkOption(habitID: caffeine.id, name: "Aero", drugAmount: 80),
+            DrinkOption(habitID: UUID(), name: "Someone else's", drugAmount: 80), DrinkOption(scope: "caffeine", name: "None", drugAmount: 0),
+        ]
+        #expect(Snapshot(habits: [caffeine], options: options).options(for: caffeine).map(\.name) == ["Espresso", "Aero"])
+    }
 }

@@ -1,0 +1,4 @@
+// Settings that differ between copies of the app. The real values live in Secrets.xcconfig, which git ignores.
+SUPABASE_HOST =
+SUPABASE_KEY =
+#include? "Secrets.xcconfig"

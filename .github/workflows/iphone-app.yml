@@ -1,0 +1,48 @@
+name: iPhone app
+
+on:
+  push:
+    branches: [main]
+    paths: ['apple/**', '.github/workflows/iphone-app.yml']
+  pull_request:
+    paths: ['apple/**', '.github/workflows/iphone-app.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calculations:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path apple/SleepFactorKit
+
+  app:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for the simulator
+        working-directory: apple/SleepFactor
+        run: |
+          xcodebuild -version
+          set -o pipefail
+          xcodebuild build -project SleepFactor.xcodeproj -scheme SleepFactor -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO \
+            | tee build.log | grep -E 'error:|warning: |BUILD' | sort -u
+      - name: Take screenshots
+        run: apple/screenshots.sh apple/SleepFactor/build/Build/Products/Debug-iphonesimulator/SleepFactor.app screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: |
+            screenshots
+            apple/SleepFactor/SleepFactor.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          if-no-files-found: ignore

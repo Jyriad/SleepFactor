@@ -78,9 +78,12 @@ public struct Snapshot: Codable, Sendable {
     /// The drinks someone can pick for a habit: the built-in ones and their own.
     public func options(for habit: Habit) -> [DrinkOption] {
         let scope = habit.isAlcohol ? "alcohol" : habit.isCaffeine ? "caffeine" : nil
-        return options.values
-            .filter { $0.isActive && $0.drugAmount > 0 && ($0.habitID == habit.id || ($0.habitID == nil && scope != nil && $0.scope == scope)) }
-            .sorted { ($0.habitID == nil ? 0 : 1, $0.name) < ($1.habitID == nil ? 0 : 1, $1.name) }
+        let usable = options.values.filter { $0.isActive && $0.drugAmount > 0 }.sorted { $0.id.uuidString < $1.id.uuidString }
+        // The database may hold one row per region for a built-in drink. Sizes come from the region setting, so one is enough.
+        var seen: Set<String> = []
+        let builtIn = usable.filter { $0.habitID == nil && scope != nil && $0.scope == scope && seen.insert($0.name).inserted }
+        let own = usable.filter { $0.habitID == habit.id }
+        return builtIn.sorted { $0.name < $1.name } + own.sorted { $0.name < $1.name }
     }
 
     public func option(for event: DrinkEvent) -> DrinkOption? {
