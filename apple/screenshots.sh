@@ -18,7 +18,7 @@ bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist"
 shoot() {
   name=$1; shift
   xcrun simctl launch --terminate-running-process "$device" "$bundle" -demo "$@"
-  sleep 6
+  sleep 10
   xcrun simctl io "$device" screenshot "$out/$name.png"
 }
 shoot welcome -welcome

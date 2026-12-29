@@ -74,7 +74,7 @@ struct SleepView: View {
         .chartXScale(domain: first.start()...model.today.next.start())
         .chartXSelection(value: $selected)
         .chartXAxis {
-            AxisMarks(values: .stride(by: .day, count: range == .week ? 1 : range == .month ? 7 : 28)) { _ in
+            AxisMarks(values: labelledDays(from: first)) { _ in
                 AxisValueLabel(format: range == .week ? .dateTime.weekday(.narrow) : .dateTime.day().month(.abbreviated), centered: range == .week)
             }
         }
@@ -82,6 +82,12 @@ struct SleepView: View {
         .frame(height: 180)
         .padding(.vertical, 4)
         .accessibilityLabel("Hours asleep each night. The list below has every value.")
+    }
+
+    /// The days named under the chart. A day too close to the right edge for its label is left out.
+    private func labelledDays(from first: Day) -> [Date] {
+        let step = range == .week ? 1 : range == .month ? 7 : 28
+        return stride(from: 0, through: range.rawValue - (step + 1) / 2, by: step).map { first.adding($0).start() }
     }
 }
 

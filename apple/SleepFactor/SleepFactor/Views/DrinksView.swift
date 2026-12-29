@@ -64,7 +64,7 @@ struct DrinksView: View {
     private func tile(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 8) {
-                Image(systemName: symbol).font(.title2).foregroundStyle(Color.brand)
+                Image(systemName: symbol).font(.title2).foregroundStyle(Color.brand).frame(height: 28)
                 Text(title).font(.footnote).lineLimit(1).minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity).padding(.vertical, 14)

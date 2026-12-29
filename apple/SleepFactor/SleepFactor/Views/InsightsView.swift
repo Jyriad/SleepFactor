@@ -150,7 +150,7 @@ struct InsightView: View {
 
     private func axisTitle(_ metric: SleepMetric) -> String {
         switch metric.unit {
-        case .minutes: "\(metric.label), minutes"
+        case .minutes: metric.label
         case .count: "\(metric.label) a night"
         case .score: "\(metric.label), 1 to 10"
         }
@@ -172,15 +172,34 @@ struct InsightView: View {
                 if let box {
                     RuleMark(xStart: .value("From", x - 0.32), xEnd: .value("To", x + 0.32), y: .value("Middle", box.median))
                         .foregroundStyle(Color.primary).lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                        .annotation(position: .top, alignment: .trailing) { Text(value(box.median, insight.metric)).font(.caption.bold()) }
+                        .annotation(position: .top, alignment: .center) {
+                            Text(value(box.median, insight.metric)).font(.caption.bold())
+                                .padding(.horizontal, 6).padding(.vertical, 2).background(Color.card, in: .capsule)
+                        }
                 }
             }
         }
         .chartXScale(domain: -0.5...1.5)
-        .chartXAxis { AxisMarks(values: [0.0, 1.0]) { mark in AxisValueLabel(centered: false) { Text(mark.as(Double.self) == 1 ? "With it" : "Without").font(.subheadline) } } }
+        .chartXAxis { AxisMarks(values: [0.0, 1.0]) { mark in AxisValueLabel(anchor: .top) { Text(mark.as(Double.self) == 1 ? "With it" : "Without").font(.subheadline) } } }
         .chartYScale(domain: .automatic(includesZero: false))
+        .chartYAxis { sleepAxis(insight) }
         .frame(height: 260)
         .accessibilityLabel("Nights with and without \(insight.habit.name)")
+    }
+
+    /// Whole hours or fractions of an hour for lengths of time, and the usual steps for everything else.
+    @AxisContentBuilder private func sleepAxis(_ insight: Insight) -> some AxisContent {
+        if insight.metric.unit == .minutes {
+            let values = insight.points.filter { !$0.isExcluded }.map(\.sleepValue)
+            let low = values.min() ?? 0, high = values.max() ?? 60
+            let step: Double = high - low > 180 ? 60 : high - low > 60 ? 30 : 15
+            AxisMarks(values: Array(stride(from: (low / step).rounded(.down) * step, through: (high / step).rounded(.up) * step, by: step))) { mark in
+                AxisGridLine()
+                AxisValueLabel { if let minutes = mark.as(Double.self) { Text(Insight.minutes(minutes)) } }
+            }
+        } else {
+            AxisMarks()
+        }
     }
 
     private func trendChart(_ insight: Insight) -> some View {
@@ -201,6 +220,7 @@ struct InsightView: View {
         }
         .chartXAxisLabel(xLabel(insight.habit), alignment: .center)
         .chartYScale(domain: .automatic(includesZero: false))
+        .chartYAxis { sleepAxis(insight) }
         .frame(height: 260)
         .accessibilityLabel("\(insight.metric.label) against \(xLabel(insight.habit))")
     }
