@@ -12,7 +12,7 @@ struct Backend: Sendable {
         case refused(String)
     }
 
-    static let callback = URL(string: "sleepfactor://signed-in")!
+    static let callback = URL(string: "sleepfactor://")!
     static let resetCallback = URL(string: "sleepfactor://reset-password")!
 
     let auth: AuthClient

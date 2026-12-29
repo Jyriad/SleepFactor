@@ -21,7 +21,7 @@ Tests: `swift test --package-path apple/SleepFactorKit`
 
 Nothing new. The app works with the database as it is, needs no migration, and can share it with the previous app.
 
-**Sign-in:** email, Apple (`signInWithIdToken`; both bundle ids must be allowed client ids) and Google (in a web page). The redirect addresses `sleepfactor://signed-in` and `sleepfactor://reset-password` must be allowed under Authentication > URL Configuration.
+**Sign-in:** email, Apple (`signInWithIdToken`; both bundle ids must be allowed client ids) and Google (in a web page). It uses the same redirect addresses as the previous app, `sleepfactor://` and `sleepfactor://reset-password`.
 
 **Tables:** the exact columns are in `DatabaseRead.swift` (reads) and `PendingWrite.swift` (writes). Row rules limit every request to the signed-in person.
 

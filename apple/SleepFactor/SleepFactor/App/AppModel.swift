@@ -18,6 +18,8 @@ final class AppModel {
     private(set) var today = Day(Date())
     /// True after someone opens the link in a password reset email.
     var isChoosingPassword = false
+    /// Why a link from an email did not work.
+    var linkProblem: String?
 
     var goal: SleepGoal {
         didSet { UserDefaults.standard.set(goal.rawValue, forKey: "sleepGoal") }
@@ -124,8 +126,16 @@ final class AppModel {
     }
 
     func handle(_ url: URL) async {
-        guard let backend, (try? await backend.auth.session(from: url)) != nil else { return }
-        if url.host() == Backend.resetCallback.host() { isChoosingPassword = true }
+        guard let backend else { return }
+        let isReset = url.host() == Backend.resetCallback.host()
+        do {
+            _ = try await backend.auth.session(from: url)
+            if isReset { isChoosingPassword = true }
+        } catch {
+            linkProblem = isReset
+                ? "This link has expired, or it was asked for on another phone. Ask for a new one here."
+                : "This link could not sign you in. If you have just confirmed your email, sign in with your password."
+        }
     }
 
     // MARK: Changing data

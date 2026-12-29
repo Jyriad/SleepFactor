@@ -39,6 +39,9 @@ struct RootView: View {
         }
         .animation(.default, value: model.phase)
         .sheet(isPresented: $model.isChoosingPassword) { NewPasswordView() }
+        .alert("That link did not work", isPresented: .constant(model.linkProblem != nil), presenting: model.linkProblem) { _ in
+            Button("OK") { model.linkProblem = nil }
+        } message: { Text($0) }
     }
 }
 
